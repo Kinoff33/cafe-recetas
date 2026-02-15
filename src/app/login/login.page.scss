@@ -1,0 +1,24 @@
+.title {
+  margin-top: 12px;
+  font-weight: 700;
+}
+
+.field {
+  margin-top: 12px;
+  border-radius: 12px;
+}
+
+.field-error {
+  border: 1px solid var(--ion-color-danger);
+  border-radius: 12px;
+}
+
+.error-text {
+  margin: 6px 0 0 10px;
+  font-size: 12px;
+  color: var(--ion-color-danger);
+}
+
+.action-btn {
+  margin-top: 18px;
+}

@@ -1,0 +1,56 @@
+<ion-content class="ion-padding">
+  <h2 class="title">Perfil</h2>
+
+  <form [formGroup]="form" (ngSubmit)="onSave()">
+    <ion-item class="field" [class.field-error]="isInvalid('fullName')">
+      <ion-label position="stacked">Nombre completo</ion-label>
+      <ion-input formControlName="fullName"></ion-input>
+    </ion-item>
+    <p class="error-text" *ngIf="isInvalid('fullName')">
+      {{ c('fullName').errors?.['required'] ? 'El nombre es obligatorio' : 'Mínimo 3 caracteres' }}
+    </p>
+
+    <ion-item class="field" [class.field-error]="isInvalid('identity')">
+      <ion-label position="stacked">Número de identidad</ion-label>
+      <ion-input formControlName="identity"></ion-input>
+    </ion-item>
+    <p class="error-text" *ngIf="isInvalid('identity')">
+      {{ c('identity').errors?.['required'] ? 'La identidad es obligatoria' : 'Mínimo 6 caracteres' }}
+    </p>
+
+    <ion-item class="field" [class.field-error]="isInvalid('phone')">
+      <ion-label position="stacked">Número de teléfono</ion-label>
+      <ion-input formControlName="phone"></ion-input>
+    </ion-item>
+    <p class="error-text" *ngIf="isInvalid('phone')">
+      {{ c('phone').errors?.['required'] ? 'El teléfono es obligatorio' : 'Mínimo 8 caracteres' }}
+    </p>
+
+    <ion-item class="field" [class.field-error]="isInvalid('email')">
+      <ion-label position="stacked">Correo electrónico</ion-label>
+      <ion-input type="email" formControlName="email"></ion-input>
+    </ion-item>
+    <p class="error-text" *ngIf="isInvalid('email')">
+      {{ c('email').errors?.['required'] ? 'El correo es obligatorio' : 'Correo inválido' }}
+    </p>
+
+    <ion-button
+      expand="block"
+      type="submit"
+      class="action-btn"
+      [disabled]="form.invalid || isLoading"
+    >
+      Guardar
+    </ion-button>
+  </form>
+
+  <ion-button
+    expand="block"
+    color="danger"
+    class="logout-btn"
+    (click)="onLogout()"
+    [disabled]="isLoading"
+  >
+    Cerrar sesión
+  </ion-button>
+</ion-content>

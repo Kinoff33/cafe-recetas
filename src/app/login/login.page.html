@@ -1,0 +1,38 @@
+<ion-content class="ion-padding">
+  <h2 class="title">Inicio de Sesión</h2>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <ion-item class="field" [class.field-error]="isInvalid('email')">
+      <ion-label position="stacked">Correo electrónico</ion-label>
+      <ion-input
+        type="email"
+        formControlName="email"
+        placeholder="Ingrese su correo"
+      ></ion-input>
+    </ion-item>
+    <p class="error-text" *ngIf="isInvalid('email')">
+      {{ c('email').errors?.['required'] ? 'El correo es obligatorio' : 'Correo inválido' }}
+    </p>
+
+    <ion-item class="field" [class.field-error]="isInvalid('password')">
+      <ion-label position="stacked">Contraseña</ion-label>
+      <ion-input
+        type="password"
+        formControlName="password"
+        placeholder="Ingrese su contraseña"
+      ></ion-input>
+    </ion-item>
+    <p class="error-text" *ngIf="isInvalid('password')">
+      {{ c('password').errors?.['required'] ? 'La contraseña es obligatoria' : 'Mínimo 6 caracteres' }}
+    </p>
+
+    <ion-button
+      expand="block"
+      type="submit"
+      class="action-btn"
+      [disabled]="form.invalid || isLoading"
+    >
+      Ingresar
+    </ion-button>
+  </form>
+</ion-content>

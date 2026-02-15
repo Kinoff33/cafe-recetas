@@ -7,11 +7,23 @@ export const routes: Routes = [
   },
   {
     path: '',
-    redirectTo: 'home',
+    redirectTo: 'login',
     pathMatch: 'full',
   },
   {
     path: 'earnings',
-    loadComponent: () => import('./pages/rides/earnings/earnings.page').then( m => m.EarningsPage)
+    loadComponent: () =>
+      import('./pages/rides/earnings/earnings.page').then((m) => m.EarningsPage),
+  },
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./login/login.page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'perfil',
+    loadComponent: () =>
+      import('./perfil/perfil.page').then((m) => m.PerfilPage),
   },
 ];
+

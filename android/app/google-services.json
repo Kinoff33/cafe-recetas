@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "373011291564",
+    "project_id": "recetas-cafe",
+    "storage_bucket": "recetas-cafe.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:373011291564:android:c5b8ae87b56f9a12db2e09",
+        "android_client_info": {
+          "package_name": "com.dmovil2.recetascafe"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCXFOknexn0bYwRIyAWqJ_m8qPTQtPpG5g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

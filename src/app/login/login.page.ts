@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { IonicModule, LoadingController, ToastController } from '@ionic/angular';
@@ -12,19 +12,17 @@ import { Router } from '@angular/router';
   imports: [IonicModule, CommonModule, ReactiveFormsModule],
 })
 export class LoginPage {
+  private readonly fb = inject(FormBuilder);
+  private readonly loadingCtrl = inject(LoadingController);
+  private readonly toastCtrl = inject(ToastController);
+  private readonly router = inject(Router);
+
   isLoading = false;
 
   form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
-
-  constructor(
-    private fb: FormBuilder,
-    private loadingCtrl: LoadingController,
-    private toastCtrl: ToastController,
-    private router: Router
-  ) {}
 
   c(name: 'email' | 'password') {
     return this.form.get(name)!;
@@ -69,5 +67,9 @@ export class LoginPage {
 
       this.router.navigateByUrl('/perfil');
     }, 1700);
+  }
+
+  goToRegister(): void {
+    this.router.navigateByUrl('/registro/telefono');
   }
 }

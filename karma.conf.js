@@ -1,3 +1,19 @@
+const fs = require('fs');
+const path = require('path');
+
+if (!process.env.CHROME_BIN) {
+  const browserCandidates = [
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+  ];
+  const detectedBrowser = browserCandidates.find((browserPath) => fs.existsSync(browserPath));
+  if (detectedBrowser) {
+    process.env.CHROME_BIN = path.normalize(detectedBrowser);
+  }
+}
+
 // Karma configuration file, see link for more information
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 

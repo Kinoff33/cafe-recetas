@@ -1,0 +1,23 @@
+<ion-content class="ion-padding">
+  <h2 class="title">Registro Paso 1: Telefono</h2>
+  <p class="subtitle">Ingresa tu numero para recibir el token de verificacion.</p>
+
+  <form [formGroup]="form">
+    <ion-item class="field" [class.field-error]="isInvalid('phoneNumber')">
+      <ion-label position="stacked">Numero de telefono</ion-label>
+      <ion-input
+        formControlName="phoneNumber"
+        type="tel"
+        inputmode="numeric"
+        placeholder="Ejemplo: +50499990000"
+      ></ion-input>
+    </ion-item>
+    <p class="error-text" *ngIf="isInvalid('phoneNumber')">
+      Usa formato internacional (+504...).
+    </p>
+
+    <ion-button expand="block" type="button" [disabled]="isSending" (click)="onSendToken()">
+      Enviar token
+    </ion-button>
+  </form>
+</ion-content>

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { IonicModule, LoadingController, ToastController } from '@ionic/angular';
@@ -12,6 +12,11 @@ import { Router } from '@angular/router';
   imports: [IonicModule, CommonModule, ReactiveFormsModule],
 })
 export class PerfilPage implements OnInit {
+  private readonly fb = inject(FormBuilder);
+  private readonly loadingCtrl = inject(LoadingController);
+  private readonly toastCtrl = inject(ToastController);
+  private readonly router = inject(Router);
+
   isLoading = false;
 
   form = this.fb.group({
@@ -20,13 +25,6 @@ export class PerfilPage implements OnInit {
     phone: ['', [Validators.required, Validators.minLength(8)]],
     email: ['', [Validators.required, Validators.email]],
   });
-
-  constructor(
-    private fb: FormBuilder,
-    private loadingCtrl: LoadingController,
-    private toastCtrl: ToastController,
-    private router: Router
-  ) {}
 
   ngOnInit() {
     // Datos simulados (puedes cambiarlos)

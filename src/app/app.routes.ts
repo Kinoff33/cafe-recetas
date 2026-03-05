@@ -2,6 +2,21 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
+    path: 'registro/telefono',
+    loadComponent: () =>
+      import('./register/register-phone.page').then((m) => m.RegisterPhonePage),
+  },
+  {
+    path: 'registro/token',
+    loadComponent: () =>
+      import('./register/register-token.page').then((m) => m.RegisterTokenPage),
+  },
+  {
+    path: 'registro/perfil',
+    loadComponent: () =>
+      import('./register/register-profile.page').then((m) => m.RegisterProfilePage),
+  },
+  {
     path: 'home',
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
   },

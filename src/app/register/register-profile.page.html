@@ -1,0 +1,38 @@
+<ion-content class="ion-padding">
+  <h2 class="title">Registro Paso 3: Perfil y seguridad</h2>
+
+  <div class="avatar-wrapper">
+    <ion-img
+      [src]="profileImage"
+      class="profile-image"
+      (click)="onChangePhoto()"
+    ></ion-img>
+    <p class="avatar-hint">Toque la foto para abrir camara o galeria</p>
+  </div>
+
+  <form [formGroup]="form">
+    <ion-item class="field" [class.field-error]="isInvalid('fullName')">
+      <ion-label position="stacked">Nombre completo</ion-label>
+      <ion-input formControlName="fullName"></ion-input>
+    </ion-item>
+
+    <ion-item class="field" [class.field-error]="isInvalid('email')">
+      <ion-label position="stacked">Correo electronico</ion-label>
+      <ion-input type="email" formControlName="email"></ion-input>
+    </ion-item>
+
+    <ion-item class="field" [class.field-error]="isInvalid('password')">
+      <ion-label position="stacked">Contrasena</ion-label>
+      <ion-input type="password" formControlName="password"></ion-input>
+    </ion-item>
+
+    <ion-item class="field" [class.field-error]="isInvalid('confirmPassword')">
+      <ion-label position="stacked">Confirmar contrasena</ion-label>
+      <ion-input type="password" formControlName="confirmPassword"></ion-input>
+    </ion-item>
+
+    <ion-button expand="block" type="button" [disabled]="isSaving" (click)="onFinishRegister()">
+      Finalizar registro
+    </ion-button>
+  </form>
+</ion-content>

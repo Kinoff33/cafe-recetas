@@ -1,7 +1,7 @@
 <ion-content class="ion-padding">
   <h2 class="title">Inicio de Sesión</h2>
 
-  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <form [formGroup]="form">
     <ion-item class="field" [class.field-error]="isInvalid('email')">
       <ion-label position="stacked">Correo electrónico</ion-label>
       <ion-input
@@ -28,11 +28,16 @@
 
     <ion-button
       expand="block"
-      type="submit"
+      type="button"
       class="action-btn"
-      [disabled]="form.invalid || isLoading"
+      [disabled]="isLoading"
+      (click)="onSubmit()"
     >
       Ingresar
+    </ion-button>
+
+    <ion-button expand="block" fill="outline" color="medium" (click)="goToRegister()">
+      Crear cuenta
     </ion-button>
   </form>
 </ion-content>

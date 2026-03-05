@@ -1,0 +1,91 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { ToastController } from '@ionic/angular';
+import {
+  IonButton,
+  IonContent,
+  IonInput,
+  IonItem,
+  IonLabel,
+} from '@ionic/angular/standalone';
+import { firstValueFrom } from 'rxjs';
+import { PhoneVerificationService } from '../services/phone-verification.service';
+import { RegistrationStateService } from '../services/registration-state.service';
+
+@Component({
+  selector: 'app-register-token',
+  templateUrl: './register-token.page.html',
+  styleUrls: ['./register-token.page.scss'],
+  standalone: true,
+  imports: [IonContent, IonItem, IonLabel, IonInput, IonButton, CommonModule, ReactiveFormsModule],
+})
+export class RegisterTokenPage implements OnInit {
+  private readonly fb = inject(FormBuilder);
+  private readonly router = inject(Router);
+  private readonly toastCtrl = inject(ToastController);
+  private readonly phoneVerificationService = inject(PhoneVerificationService);
+  private readonly registrationState = inject(RegistrationStateService);
+
+  phoneNumber = '';
+  isVerifying = false;
+
+  readonly form = this.fb.group({
+    token: ['', [Validators.required, Validators.pattern(/^[0-9]{6}$/)]],
+  });
+
+  ngOnInit(): void {
+    this.phoneNumber = this.registrationState.phoneNumber;
+    if (!this.phoneNumber) {
+      this.router.navigateByUrl('/registro/telefono');
+    }
+  }
+
+  c(name: 'token') {
+    return this.form.get(name)!;
+  }
+
+  isInvalid(name: 'token') {
+    const control = this.c(name);
+    return control.invalid && control.touched;
+  }
+
+  async onVerifyToken(): Promise<void> {
+    if (!this.phoneNumber) {
+      await this.presentToast('Primero debe ingresar su numero de telefono', 'warning');
+      await this.router.navigateByUrl('/registro/telefono');
+      return;
+    }
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      await this.presentToast('Ingrese un token valido de 6 digitos', 'warning');
+      return;
+    }
+
+    const token = this.c('token').value ?? '';
+    this.isVerifying = true;
+
+    try {
+      await firstValueFrom(this.phoneVerificationService.verifyToken(this.phoneNumber, token));
+      this.registrationState.isPhoneVerified = true;
+      await this.presentToast('Telefono verificado correctamente', 'success');
+      await this.router.navigateByUrl('/registro/perfil');
+    } catch {
+      await this.presentToast('Token invalido o expirado', 'danger');
+    } finally {
+      this.isVerifying = false;
+    }
+  }
+
+  private async presentToast(message: string, color: 'success' | 'warning' | 'danger'): Promise<void> {
+    const toast = await this.toastCtrl.create({
+      message,
+      duration: 2000,
+      position: 'top',
+      color,
+    });
+    await toast.present();
+  }
+}

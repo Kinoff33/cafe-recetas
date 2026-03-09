@@ -1,19 +1,45 @@
 <ion-content class="ion-padding">
   <h2 class="title">Registro Paso 3: Perfil y seguridad</h2>
 
-  <div class="avatar-wrapper">
+  <div class="avatar-wrapper document-card">
+    <h3 class="doc-title">Foto de perfil</h3>
     <ion-img
-      [src]="profileImage"
+      [src]="profileImageSrc"
       class="profile-image"
-      (click)="onChangePhoto()"
+      (click)="onChangePhoto('profile')"
     ></ion-img>
-    <p class="avatar-hint">Toque la foto para abrir camara o galeria</p>
+    <p class="avatar-hint">Toque para abrir camara o galeria</p>
+  </div>
+
+  <div class="avatar-wrapper document-card">
+    <h3 class="doc-title">Foto de licencia</h3>
+    <ion-img
+      [src]="licenseImageSrc"
+      class="profile-image"
+      (click)="onChangePhoto('license')"
+    ></ion-img>
+    <p class="avatar-hint">Toque para abrir camara o galeria</p>
+  </div>
+
+  <div class="avatar-wrapper document-card">
+    <h3 class="doc-title">Revision vehicular</h3>
+    <ion-img
+      [src]="vehicleReviewImageSrc"
+      class="profile-image"
+      (click)="onChangePhoto('vehicleReview')"
+    ></ion-img>
+    <p class="avatar-hint">Toque para abrir camara o galeria</p>
   </div>
 
   <form [formGroup]="form">
-    <ion-item class="field" [class.field-error]="isInvalid('fullName')">
-      <ion-label position="stacked">Nombre completo</ion-label>
-      <ion-input formControlName="fullName"></ion-input>
+    <ion-item class="field" [class.field-error]="isInvalid('names')">
+      <ion-label position="stacked">Nombres</ion-label>
+      <ion-input formControlName="names"></ion-input>
+    </ion-item>
+
+    <ion-item class="field" [class.field-error]="isInvalid('surnames')">
+      <ion-label position="stacked">Apellidos</ion-label>
+      <ion-input formControlName="surnames"></ion-input>
     </ion-item>
 
     <ion-item class="field" [class.field-error]="isInvalid('email')">

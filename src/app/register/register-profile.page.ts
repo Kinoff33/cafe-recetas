@@ -1,4 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -12,7 +13,12 @@ import {
   IonLabel,
 } from '@ionic/angular/standalone';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { firstValueFrom, timeout } from 'rxjs';
 import { RegistrationStateService } from '../services/registration-state.service';
+import { CloudinaryService } from '../services/cloudinary.service';
+import { AccountsService, CreateAccountPayload } from '../services/accounts.service';
+import { SessionStorageService } from '../services/session-storage.service';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-register-profile',
@@ -26,12 +32,19 @@ export class RegisterProfilePage implements OnInit {
   private readonly router = inject(Router);
   private readonly toastCtrl = inject(ToastController);
   private readonly registrationState = inject(RegistrationStateService);
+  private readonly cloudinaryService = inject(CloudinaryService);
+  private readonly accountsService = inject(AccountsService);
+  private readonly sessionStorageService = inject(SessionStorageService);
 
   isSaving = false;
-  profileImage = 'assets/icon/favicon.png';
+  profileImageDataUrl = '';
+  licenseImageDataUrl = '';
+  vehicleReviewImageDataUrl = '';
+  readonly imagePlaceholder = 'assets/icon/favicon.png';
 
   readonly form = this.fb.group({
-    fullName: ['', [Validators.required, Validators.minLength(3)]],
+    names: ['', [Validators.required, Validators.minLength(2)]],
+    surnames: ['', [Validators.required, Validators.minLength(2)]],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
     confirmPassword: ['', [Validators.required]],
@@ -48,16 +61,28 @@ export class RegisterProfilePage implements OnInit {
     }
   }
 
-  c(name: 'fullName' | 'email' | 'password' | 'confirmPassword') {
+  c(name: 'names' | 'surnames' | 'email' | 'password' | 'confirmPassword') {
     return this.form.get(name)!;
   }
 
-  isInvalid(name: 'fullName' | 'email' | 'password' | 'confirmPassword') {
+  isInvalid(name: 'names' | 'surnames' | 'email' | 'password' | 'confirmPassword') {
     const control = this.c(name);
     return control.invalid && control.touched;
   }
 
-  async onChangePhoto(): Promise<void> {
+  get profileImageSrc(): string {
+    return this.profileImageDataUrl || this.imagePlaceholder;
+  }
+
+  get licenseImageSrc(): string {
+    return this.licenseImageDataUrl || this.imagePlaceholder;
+  }
+
+  get vehicleReviewImageSrc(): string {
+    return this.vehicleReviewImageDataUrl || this.imagePlaceholder;
+  }
+
+  async onChangePhoto(type: 'profile' | 'license' | 'vehicleReview'): Promise<void> {
     try {
       const photo = await Camera.getPhoto({
         quality: 80,
@@ -67,7 +92,7 @@ export class RegisterProfilePage implements OnInit {
       });
 
       if (photo.dataUrl) {
-        this.profileImage = photo.dataUrl;
+        this.setImage(type, photo.dataUrl);
       }
     } catch {
       await this.presentToast('No se pudo seleccionar la imagen', 'danger');
@@ -75,6 +100,11 @@ export class RegisterProfilePage implements OnInit {
   }
 
   async onFinishRegister(): Promise<void> {
+    if (!environment.demoMode && !this.cloudinaryService.hasValidConfig()) {
+      await this.presentToast('Configure Cloudinary en environment.ts antes de continuar', 'warning');
+      return;
+    }
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       await this.presentToast('Complete todos los campos correctamente', 'warning');
@@ -86,11 +116,101 @@ export class RegisterProfilePage implements OnInit {
       return;
     }
 
+    if (!this.profileImageDataUrl || !this.licenseImageDataUrl || !this.vehicleReviewImageDataUrl) {
+      await this.presentToast('Debe subir foto de perfil, licencia y revision vehicular', 'warning');
+      return;
+    }
+
     this.isSaving = true;
-    await this.presentToast('Registro completado en Cafe Recetas', 'success');
-    this.registrationState.reset();
-    this.isSaving = false;
-    await this.router.navigateByUrl('/login');
+
+    try {
+      const imageProfile = await this.uploadToCloudinary(this.profileImageDataUrl);
+      const licenseUrl = await this.uploadToCloudinary(this.licenseImageDataUrl);
+      const vehicleReviewUrl = await this.uploadToCloudinary(this.vehicleReviewImageDataUrl);
+
+      const payload: CreateAccountPayload = {
+        names: (this.c('names').value ?? '').trim(),
+        surnames: (this.c('surnames').value ?? '').trim(),
+        address: null,
+        phoneNumber: this.registrationState.phoneNumber,
+        email: (this.c('email').value ?? '').trim(),
+        password: this.c('password').value ?? '',
+        imageProfile,
+        documents: [
+          { documentType: 'Licencia', url: licenseUrl },
+          { documentType: 'Revision Vehicular', url: vehicleReviewUrl },
+        ],
+      };
+
+      const response = await firstValueFrom(this.accountsService.createAccount(payload).pipe(timeout(15000)));
+      const session = this.extractSessionFromResponse(response);
+
+      if (!session.token || !session.userId) {
+        await this.presentToast('Cuenta creada, pero la API no devolvio token o userId', 'warning');
+        return;
+      }
+
+      await this.sessionStorageService.saveSession(session.token, session.userId);
+      this.registrationState.reset();
+      await this.presentToast('Cuenta creada correctamente', 'success');
+      await this.router.navigateByUrl('/home');
+    } catch (error) {
+      const errorMessage = this.extractApiError(error, 'No se pudo completar el registro');
+      await this.presentToast(errorMessage, 'danger');
+    } finally {
+      this.isSaving = false;
+    }
+  }
+
+  private setImage(type: 'profile' | 'license' | 'vehicleReview', dataUrl: string): void {
+    if (type === 'profile') {
+      this.profileImageDataUrl = dataUrl;
+      return;
+    }
+    if (type === 'license') {
+      this.licenseImageDataUrl = dataUrl;
+      return;
+    }
+    this.vehicleReviewImageDataUrl = dataUrl;
+  }
+
+  private async uploadToCloudinary(imageDataUrl: string): Promise<string> {
+    const uploadResponse = await firstValueFrom(this.cloudinaryService.uploadImage(imageDataUrl).pipe(timeout(20000)));
+    return uploadResponse.secure_url;
+  }
+
+  private extractSessionFromResponse(response: unknown): { token: string; userId: string } {
+    const data = response as Record<string, any>;
+    const source = (data?.['data'] as Record<string, any>) ?? data;
+
+    const token = source?.['token'] ?? source?.['accessToken'] ?? source?.['jwt'] ?? '';
+    const user = source?.['user'] as Record<string, any> | undefined;
+    const userId =
+      source?.['userId'] ??
+      source?.['id'] ??
+      source?.['accountId'] ??
+      user?.['id'] ??
+      user?.['_id'] ??
+      '';
+
+    return { token: String(token), userId: String(userId) };
+  }
+
+  private extractApiError(error: unknown, fallback: string): string {
+    if (error instanceof HttpErrorResponse) {
+      if (typeof error.error === 'string' && error.error.trim()) {
+        return error.error;
+      }
+
+      if (error.error?.message) {
+        return String(error.error.message);
+      }
+
+      if (error.message?.includes('Timeout has occurred')) {
+        return 'Sin respuesta del servidor. Revise su conexion.';
+      }
+    }
+    return fallback;
   }
 
   private async presentToast(message: string, color: 'success' | 'warning' | 'danger'): Promise<void> {

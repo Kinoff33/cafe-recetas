@@ -9,6 +9,18 @@
   margin-bottom: 20px;
 }
 
+.document-card {
+  padding: 12px;
+  border: 1px solid var(--ion-color-light-shade);
+  border-radius: 12px;
+}
+
+.doc-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .profile-image {
   width: 120px;
   height: 120px;

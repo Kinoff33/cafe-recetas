@@ -1,4 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -10,7 +11,7 @@ import {
   IonItem,
   IonLabel,
 } from '@ionic/angular/standalone';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 import { PhoneVerificationService } from '../services/phone-verification.service';
 import { RegistrationStateService } from '../services/registration-state.service';
 
@@ -68,15 +69,34 @@ export class RegisterTokenPage implements OnInit {
     this.isVerifying = true;
 
     try {
-      await firstValueFrom(this.phoneVerificationService.verifyToken(this.phoneNumber, token));
+      await firstValueFrom(this.phoneVerificationService.verifyToken(this.phoneNumber, token).pipe(timeout(12000)));
       this.registrationState.isPhoneVerified = true;
       await this.presentToast('Telefono verificado correctamente', 'success');
       await this.router.navigateByUrl('/registro/perfil');
-    } catch {
-      await this.presentToast('Token invalido o expirado', 'danger');
+    } catch (error) {
+      const errorMessage = this.extractApiError(error, 'Token invalido o expirado');
+      await this.presentToast(errorMessage, 'danger');
     } finally {
       this.isVerifying = false;
     }
+  }
+
+  private extractApiError(error: unknown, fallback: string): string {
+    if (error instanceof HttpErrorResponse) {
+      if (typeof error.error === 'string' && error.error.trim()) {
+        return error.error;
+      }
+
+      if (error.error?.message) {
+        return String(error.error.message);
+      }
+
+      if (error.message?.includes('Timeout has occurred')) {
+        return 'Sin respuesta del servidor. Revise internet en el emulador.';
+      }
+    }
+
+    return fallback;
   }
 
   private async presentToast(message: string, color: 'success' | 'warning' | 'danger'): Promise<void> {

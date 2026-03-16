@@ -1,6 +1,31 @@
 <ion-content class="ion-padding">
   <h2 class="title">Registro Paso 3: Perfil y seguridad</h2>
 
+  <input
+    #profileFileInput
+    class="hidden-file-input"
+    type="file"
+    accept="image/*"
+    capture="environment"
+    (change)="onWebFileSelected($event, 'profile')"
+  />
+  <input
+    #licenseFileInput
+    class="hidden-file-input"
+    type="file"
+    accept="image/*"
+    capture="environment"
+    (change)="onWebFileSelected($event, 'license')"
+  />
+  <input
+    #vehicleReviewFileInput
+    class="hidden-file-input"
+    type="file"
+    accept="image/*"
+    capture="environment"
+    (change)="onWebFileSelected($event, 'vehicleReview')"
+  />
+
   <div class="avatar-wrapper document-card">
     <h3 class="doc-title">Foto de perfil</h3>
     <ion-img
@@ -9,6 +34,14 @@
       (click)="onChangePhoto('profile')"
     ></ion-img>
     <p class="avatar-hint">Toque para abrir camara o galeria</p>
+    <input
+      *ngIf="isWeb"
+      class="web-file-input"
+      type="file"
+      accept="image/*"
+      (change)="onWebFileSelected($event, 'profile')"
+    />
+    <p class="selected-hint success" *ngIf="hasProfileImage">Imagen cargada</p>
   </div>
 
   <div class="avatar-wrapper document-card">
@@ -19,6 +52,14 @@
       (click)="onChangePhoto('license')"
     ></ion-img>
     <p class="avatar-hint">Toque para abrir camara o galeria</p>
+    <input
+      *ngIf="isWeb"
+      class="web-file-input"
+      type="file"
+      accept="image/*"
+      (change)="onWebFileSelected($event, 'license')"
+    />
+    <p class="selected-hint success" *ngIf="hasLicenseImage">Imagen cargada</p>
   </div>
 
   <div class="avatar-wrapper document-card">
@@ -29,6 +70,14 @@
       (click)="onChangePhoto('vehicleReview')"
     ></ion-img>
     <p class="avatar-hint">Toque para abrir camara o galeria</p>
+    <input
+      *ngIf="isWeb"
+      class="web-file-input"
+      type="file"
+      accept="image/*"
+      (change)="onWebFileSelected($event, 'vehicleReview')"
+    />
+    <p class="selected-hint success" *ngIf="hasVehicleReviewImage">Imagen cargada</p>
   </div>
 
   <form [formGroup]="form">

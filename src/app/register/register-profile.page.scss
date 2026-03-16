@@ -2,6 +2,10 @@
   margin-bottom: 16px;
 }
 
+.hidden-file-input {
+  display: none;
+}
+
 .avatar-wrapper {
   display: flex;
   flex-direction: column;
@@ -33,6 +37,23 @@
   font-size: 12px;
   margin-top: 8px;
   color: var(--ion-color-medium);
+}
+
+.web-file-input {
+  margin-top: 10px;
+  width: 100%;
+  max-width: 260px;
+  font-size: 12px;
+}
+
+.selected-hint {
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.success {
+  color: var(--ion-color-success);
+  font-weight: 600;
 }
 
 .field {

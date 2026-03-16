@@ -1,8 +1,11 @@
 import { Component, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { IonicModule, LoadingController, ToastController } from '@ionic/angular';
 import { Router } from '@angular/router';
+import { IonicModule, LoadingController, ToastController } from '@ionic/angular';
+import { firstValueFrom } from 'rxjs';
+import { AuthService, LoginRequest } from '../auth/services/auth-service';
 
 @Component({
   selector: 'app-login',
@@ -16,10 +19,11 @@ export class LoginPage {
   private readonly loadingCtrl = inject(LoadingController);
   private readonly toastCtrl = inject(ToastController);
   private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
 
   isLoading = false;
 
-  form = this.fb.group({
+  readonly form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
@@ -33,16 +37,10 @@ export class LoginPage {
     return control.invalid && control.touched;
   }
 
-  async onSubmit() {
+  async onSubmit(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      const toast = await this.toastCtrl.create({
-        message: 'Por favor, corrige los campos marcados en rojo',
-        duration: 2000,
-        position: 'top',
-        color: 'warning',
-      });
-      await toast.present();
+      await this.presentToast('Por favor, corrige los campos marcados en rojo', 'warning');
       return;
     }
 
@@ -53,23 +51,49 @@ export class LoginPage {
     });
     await loading.present();
 
-    setTimeout(async () => {
+    try {
+      const payload: LoginRequest = {
+        identifier: (this.c('email').value ?? '').trim(),
+        password: this.c('password').value ?? '',
+        method: 0,
+      };
+
+      await firstValueFrom(this.authService.login(payload));
+      await this.presentToast('Inicio de sesion correcto', 'success');
+      await this.router.navigateByUrl('/tabs/home');
+    } catch (error) {
+      await this.presentToast(this.extractApiError(error), 'danger');
+    } finally {
       await loading.dismiss();
       this.isLoading = false;
-
-      const toast = await this.toastCtrl.create({
-        message: '¡Bienvenido!',
-        duration: 1800,
-        position: 'top',
-        color: 'success',
-      });
-      await toast.present();
-
-      this.router.navigateByUrl('/perfil');
-    }, 1700);
+    }
   }
 
   goToRegister(): void {
     this.router.navigateByUrl('/registro/telefono');
+  }
+
+  private extractApiError(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      if (typeof error.error === 'string' && error.error.trim()) {
+        return error.error;
+      }
+
+      if (error.error?.message) {
+        return String(error.error.message);
+      }
+    }
+
+    return 'No se pudo iniciar sesion';
+  }
+
+  private async presentToast(message: string, color: 'success' | 'warning' | 'danger'): Promise<void> {
+    const toast = await this.toastCtrl.create({
+      message,
+      duration: 2000,
+      position: 'top',
+      color,
+    });
+    await toast.present();
   }
 }

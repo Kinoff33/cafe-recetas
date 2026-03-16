@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -12,6 +12,7 @@ import {
   IonItem,
   IonLabel,
 } from '@ionic/angular/standalone';
+import { Capacitor } from '@capacitor/core';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { firstValueFrom, timeout } from 'rxjs';
 import { RegistrationStateService } from '../services/registration-state.service';
@@ -28,6 +29,10 @@ import { environment } from '../../environments/environment';
   imports: [IonContent, IonImg, IonItem, IonLabel, IonInput, IonButton, CommonModule, ReactiveFormsModule],
 })
 export class RegisterProfilePage implements OnInit {
+  @ViewChild('profileFileInput') private profileFileInput?: ElementRef<HTMLInputElement>;
+  @ViewChild('licenseFileInput') private licenseFileInput?: ElementRef<HTMLInputElement>;
+  @ViewChild('vehicleReviewFileInput') private vehicleReviewFileInput?: ElementRef<HTMLInputElement>;
+
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly toastCtrl = inject(ToastController);
@@ -74,6 +79,10 @@ export class RegisterProfilePage implements OnInit {
     return this.profileImageDataUrl || this.imagePlaceholder;
   }
 
+  get isWeb(): boolean {
+    return Capacitor.getPlatform() === 'web';
+  }
+
   get licenseImageSrc(): string {
     return this.licenseImageDataUrl || this.imagePlaceholder;
   }
@@ -82,7 +91,24 @@ export class RegisterProfilePage implements OnInit {
     return this.vehicleReviewImageDataUrl || this.imagePlaceholder;
   }
 
+  get hasProfileImage(): boolean {
+    return !!this.profileImageDataUrl;
+  }
+
+  get hasLicenseImage(): boolean {
+    return !!this.licenseImageDataUrl;
+  }
+
+  get hasVehicleReviewImage(): boolean {
+    return !!this.vehicleReviewImageDataUrl;
+  }
+
   async onChangePhoto(type: 'profile' | 'license' | 'vehicleReview'): Promise<void> {
+    if (Capacitor.getPlatform() === 'web') {
+      this.openWebFilePicker(type);
+      return;
+    }
+
     try {
       const photo = await Camera.getPhoto({
         quality: 80,
@@ -96,6 +122,26 @@ export class RegisterProfilePage implements OnInit {
       }
     } catch {
       await this.presentToast('No se pudo seleccionar la imagen', 'danger');
+    }
+  }
+
+  async onWebFileSelected(event: Event, type: 'profile' | 'license' | 'vehicleReview'): Promise<void> {
+    const input = event.target as HTMLInputElement | null;
+    const file = input?.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    try {
+      const dataUrl = await this.fileToDataUrl(file);
+      this.setImage(type, dataUrl);
+    } catch {
+      await this.presentToast('No se pudo cargar la imagen seleccionada', 'danger');
+    } finally {
+      if (input) {
+        input.value = '';
+      }
     }
   }
 
@@ -116,8 +162,18 @@ export class RegisterProfilePage implements OnInit {
       return;
     }
 
-    if (!this.profileImageDataUrl || !this.licenseImageDataUrl || !this.vehicleReviewImageDataUrl) {
-      await this.presentToast('Debe subir foto de perfil, licencia y revision vehicular', 'warning');
+    if (!this.profileImageDataUrl) {
+      await this.presentToast('Falta la foto de perfil', 'warning');
+      return;
+    }
+
+    if (!this.licenseImageDataUrl) {
+      await this.presentToast('Falta la foto de licencia', 'warning');
+      return;
+    }
+
+    if (!this.vehicleReviewImageDataUrl) {
+      await this.presentToast('Falta la foto de revision vehicular', 'warning');
       return;
     }
 
@@ -153,7 +209,7 @@ export class RegisterProfilePage implements OnInit {
       await this.sessionStorageService.saveSession(session.token, session.userId);
       this.registrationState.reset();
       await this.presentToast('Cuenta creada correctamente', 'success');
-      await this.router.navigateByUrl('/home');
+      await this.router.navigateByUrl('/tabs/home');
     } catch (error) {
       const errorMessage = this.extractApiError(error, 'No se pudo completar el registro');
       await this.presentToast(errorMessage, 'danger');
@@ -172,6 +228,35 @@ export class RegisterProfilePage implements OnInit {
       return;
     }
     this.vehicleReviewImageDataUrl = dataUrl;
+  }
+
+  private openWebFilePicker(type: 'profile' | 'license' | 'vehicleReview'): void {
+    const input =
+      type === 'profile'
+        ? this.profileFileInput?.nativeElement
+        : type === 'license'
+          ? this.licenseFileInput?.nativeElement
+          : this.vehicleReviewFileInput?.nativeElement;
+
+    input?.click();
+  }
+
+  private fileToDataUrl(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          resolve(reader.result);
+          return;
+        }
+
+        reject(new Error('No se pudo convertir la imagen'));
+      };
+
+      reader.onerror = () => reject(reader.error ?? new Error('No se pudo leer la imagen'));
+      reader.readAsDataURL(file);
+    });
   }
 
   private async uploadToCloudinary(imageDataUrl: string): Promise<string> {

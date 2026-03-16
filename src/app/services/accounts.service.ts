@@ -17,6 +17,31 @@ export interface CreateAccountPayload {
   }>;
 }
 
+export interface CreateAccountResponse {
+  token?: string;
+  accessToken?: string;
+  jwt?: string;
+  userId?: string;
+  id?: string;
+  accountId?: string;
+  user?: {
+    id?: string;
+    _id?: string;
+  };
+  data?: {
+    token?: string;
+    accessToken?: string;
+    jwt?: string;
+    userId?: string;
+    id?: string;
+    accountId?: string;
+    user?: {
+      id?: string;
+      _id?: string;
+    };
+  };
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -24,7 +49,7 @@ export class AccountsService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = 'https://taxi-driver-api.azurewebsites.net/api/accounts';
 
-  createAccount(payload: CreateAccountPayload): Observable<unknown> {
+  createAccount(payload: CreateAccountPayload): Observable<CreateAccountResponse> {
     if (environment.demoMode) {
       const safeName = payload.names?.trim().toLowerCase().replace(/\s+/g, '-') || 'user';
       return of({
@@ -33,6 +58,6 @@ export class AccountsService {
       }).pipe(delay(800));
     }
 
-    return this.http.post(this.baseUrl, payload);
+    return this.http.post<CreateAccountResponse>(this.baseUrl, payload);
   }
 }

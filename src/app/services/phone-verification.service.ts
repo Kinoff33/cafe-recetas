@@ -19,21 +19,21 @@ export class PhoneVerificationService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = 'https://taxi-driver-api.azurewebsites.net/api/phoneverifications';
 
-  sendToken(phoneNumber: string): Observable<unknown> {
+  sendToken(phoneNumber: string): Observable<string> {
     if (environment.demoMode) {
-      return of({ ok: true, message: 'Demo mode: token simulado enviado', phoneNumber }).pipe(delay(600));
+      return of(`Demo mode: token simulado enviado a ${phoneNumber}`).pipe(delay(600));
     }
 
     const payload: SendPhoneTokenRequest = { phoneNumber };
-    return this.http.post(this.baseUrl, payload);
+    return this.http.post(this.baseUrl, payload, { responseType: 'text' });
   }
 
-  verifyToken(phoneNumber: string, token: string): Observable<unknown> {
+  verifyToken(phoneNumber: string, token: string): Observable<string> {
     if (environment.demoMode) {
-      return of({ ok: true, message: 'Demo mode: token validado', phoneNumber, token }).pipe(delay(500));
+      return of(`Demo mode: token ${token} validado para ${phoneNumber}`).pipe(delay(500));
     }
 
     const payload: VerifyPhoneTokenRequest = { phoneNumber, token };
-    return this.http.post(`${this.baseUrl}/verify`, payload);
+    return this.http.post(`${this.baseUrl}/verify`, payload, { responseType: 'text' });
   }
 }

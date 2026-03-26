@@ -19,6 +19,7 @@ import { RegistrationStateService } from '../services/registration-state.service
 import { CloudinaryService } from '../services/cloudinary.service';
 import { AccountsService, CreateAccountPayload } from '../services/accounts.service';
 import { SessionStorageService } from '../services/session-storage.service';
+import { PushNotificationsService } from '../services/push-notifications.service';
 import { environment } from '../../environments/environment';
 
 @Component({
@@ -40,6 +41,10 @@ export class RegisterProfilePage implements OnInit {
   private readonly cloudinaryService = inject(CloudinaryService);
   private readonly accountsService = inject(AccountsService);
   private readonly sessionStorageService = inject(SessionStorageService);
+  private readonly pushNotificationsService = inject(PushNotificationsService);
+
+  private readonly lettersPattern = /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/;
+  private readonly strongPasswordPattern = /^(?=.*[A-Z])(?=.*\d).{8,}$/;
 
   isSaving = false;
   profileImageDataUrl = '';
@@ -48,10 +53,11 @@ export class RegisterProfilePage implements OnInit {
   readonly imagePlaceholder = 'assets/icon/favicon.png';
 
   readonly form = this.fb.group({
-    names: ['', [Validators.required, Validators.minLength(2)]],
-    surnames: ['', [Validators.required, Validators.minLength(2)]],
+    names: ['', [Validators.required, Validators.pattern(this.lettersPattern)]],
+    surnames: ['', [Validators.required, Validators.pattern(this.lettersPattern)]],
+    address: ['', [Validators.required, Validators.minLength(10)]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
+    password: ['', [Validators.required, Validators.pattern(this.strongPasswordPattern)]],
     confirmPassword: ['', [Validators.required]],
   });
 
@@ -66,21 +72,56 @@ export class RegisterProfilePage implements OnInit {
     }
   }
 
-  c(name: 'names' | 'surnames' | 'email' | 'password' | 'confirmPassword') {
-    return this.form.get(name)!;
+  get namesControl() {
+    return this.form.get('names')!;
   }
 
-  isInvalid(name: 'names' | 'surnames' | 'email' | 'password' | 'confirmPassword') {
-    const control = this.c(name);
-    return control.invalid && control.touched;
+  get surnamesControl() {
+    return this.form.get('surnames')!;
+  }
+
+  get addressControl() {
+    return this.form.get('address')!;
+  }
+
+  get emailControl() {
+    return this.form.get('email')!;
+  }
+
+  get passwordControl() {
+    return this.form.get('password')!;
+  }
+
+  get confirmPasswordControl() {
+    return this.form.get('confirmPassword')!;
+  }
+
+  get namesInvalid(): boolean {
+    return this.namesControl.invalid && this.namesControl.touched;
+  }
+
+  get surnamesInvalid(): boolean {
+    return this.surnamesControl.invalid && this.surnamesControl.touched;
+  }
+
+  get addressInvalid(): boolean {
+    return this.addressControl.invalid && this.addressControl.touched;
+  }
+
+  get emailInvalid(): boolean {
+    return this.emailControl.invalid && this.emailControl.touched;
+  }
+
+  get passwordInvalid(): boolean {
+    return this.passwordControl.invalid && this.passwordControl.touched;
+  }
+
+  get confirmPasswordInvalid(): boolean {
+    return this.confirmPasswordControl.invalid && this.confirmPasswordControl.touched;
   }
 
   get profileImageSrc(): string {
     return this.profileImageDataUrl || this.imagePlaceholder;
-  }
-
-  get isWeb(): boolean {
-    return Capacitor.getPlatform() === 'web';
   }
 
   get licenseImageSrc(): string {
@@ -103,8 +144,48 @@ export class RegisterProfilePage implements OnInit {
     return !!this.vehicleReviewImageDataUrl;
   }
 
+  get isWeb(): boolean {
+    return Capacitor.getPlatform() === 'web';
+  }
+
+  get namesErrorMessage(): string {
+    return this.namesControl.errors?.['required'] ? 'El nombre es requerido' : 'El nombre solo debe contener letras';
+  }
+
+  get surnamesErrorMessage(): string {
+    return this.surnamesControl.errors?.['required']
+      ? 'Los apellidos son requeridos'
+      : 'Los apellidos solo deben contener letras';
+  }
+
+  get addressErrorMessage(): string {
+    return this.addressControl.errors?.['required']
+      ? 'La direccion exacta es requerida'
+      : 'La direccion debe ser mas especifica';
+  }
+
+  get emailErrorMessage(): string {
+    return this.emailControl.errors?.['required'] ? 'El correo electronico es requerido' : 'Correo electronico invalido';
+  }
+
+  get passwordErrorMessage(): string {
+    return 'La contrasena debe tener al menos 8 caracteres, una mayuscula y un numero';
+  }
+
+  get confirmPasswordErrorMessage(): string {
+    return 'La confirmacion de contrasena es requerida';
+  }
+
+  onLettersInput(field: 'names' | 'surnames', event: Event): void {
+    const customEvent = event as CustomEvent<{ value?: string | null }>;
+    const rawValue = customEvent.detail?.value ?? (event.target as HTMLInputElement | null)?.value ?? '';
+    const sanitizedValue = rawValue.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñ\s]/g, '');
+    const control = field === 'names' ? this.namesControl : this.surnamesControl;
+    control.setValue(sanitizedValue, { emitEvent: false });
+  }
+
   async onChangePhoto(type: 'profile' | 'license' | 'vehicleReview'): Promise<void> {
-    if (Capacitor.getPlatform() === 'web') {
+    if (this.isWeb) {
       this.openWebFilePicker(type);
       return;
     }
@@ -157,7 +238,7 @@ export class RegisterProfilePage implements OnInit {
       return;
     }
 
-    if (this.c('password').value !== this.c('confirmPassword').value) {
+    if (this.passwordControl.value !== this.confirmPasswordControl.value) {
       await this.presentToast('Las contrasenas no coinciden', 'warning');
       return;
     }
@@ -185,12 +266,12 @@ export class RegisterProfilePage implements OnInit {
       const vehicleReviewUrl = await this.uploadToCloudinary(this.vehicleReviewImageDataUrl);
 
       const payload: CreateAccountPayload = {
-        names: (this.c('names').value ?? '').trim(),
-        surnames: (this.c('surnames').value ?? '').trim(),
-        address: null,
+        names: (this.namesControl.value ?? '').trim(),
+        surnames: (this.surnamesControl.value ?? '').trim(),
+        address: (this.addressControl.value ?? '').trim(),
         phoneNumber: this.registrationState.phoneNumber,
-        email: (this.c('email').value ?? '').trim(),
-        password: this.c('password').value ?? '',
+        email: (this.emailControl.value ?? '').trim(),
+        password: this.passwordControl.value ?? '',
         imageProfile,
         documents: [
           { documentType: 'Licencia', url: licenseUrl },
@@ -207,6 +288,7 @@ export class RegisterProfilePage implements OnInit {
       }
 
       await this.sessionStorageService.saveSession(session.token, session.userId);
+      await this.pushNotificationsService.syncTokenToApi();
       this.registrationState.reset();
       await this.presentToast('Cuenta creada correctamente', 'success');
       await this.router.navigateByUrl('/tabs/home');
@@ -223,10 +305,12 @@ export class RegisterProfilePage implements OnInit {
       this.profileImageDataUrl = dataUrl;
       return;
     }
+
     if (type === 'license') {
       this.licenseImageDataUrl = dataUrl;
       return;
     }
+
     this.vehicleReviewImageDataUrl = dataUrl;
   }
 
@@ -266,17 +350,10 @@ export class RegisterProfilePage implements OnInit {
 
   private extractSessionFromResponse(response: unknown): { token: string; userId: string } {
     const data = response as Record<string, any>;
-    const source = (data?.['data'] as Record<string, any>) ?? data;
-
-    const token = source?.['token'] ?? source?.['accessToken'] ?? source?.['jwt'] ?? '';
-    const user = source?.['user'] as Record<string, any> | undefined;
-    const userId =
-      source?.['userId'] ??
-      source?.['id'] ??
-      source?.['accountId'] ??
-      user?.['id'] ??
-      user?.['_id'] ??
-      '';
+    const source = (data['data'] as Record<string, any>) ?? data;
+    const token = source['token'] ?? source['accessToken'] ?? source['jwt'] ?? '';
+    const user = source['user'] as Record<string, any> | undefined;
+    const userId = source['userId'] ?? source['id'] ?? source['accountId'] ?? user?.['id'] ?? user?.['_id'] ?? '';
 
     return { token: String(token), userId: String(userId) };
   }
@@ -295,6 +372,7 @@ export class RegisterProfilePage implements OnInit {
         return 'Sin respuesta del servidor. Revise su conexion.';
       }
     }
+
     return fallback;
   }
 

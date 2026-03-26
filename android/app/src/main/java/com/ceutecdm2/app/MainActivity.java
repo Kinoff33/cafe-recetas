@@ -1,4 +1,4 @@
-package com.dmovil2.recetascafe;
+package com.ceutecdm2.app;
 
 import com.getcapacitor.BridgeActivity;
 

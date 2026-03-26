@@ -3,7 +3,7 @@
   <p class="subtitle">Telefono: {{ phoneNumber }}</p>
 
   <form [formGroup]="form">
-    <ion-item class="field" [class.field-error]="isInvalid('token')">
+    <ion-item class="field" [class.field-error]="tokenInvalid">
       <ion-label position="stacked">Token OTP</ion-label>
       <ion-input
         formControlName="token"
@@ -11,11 +11,10 @@
         inputmode="numeric"
         maxlength="6"
         placeholder="Ejemplo: 652281"
+        (ionInput)="onTokenInput($event)"
       ></ion-input>
     </ion-item>
-    <p class="error-text" *ngIf="isInvalid('token')">
-      El token debe tener 6 digitos.
-    </p>
+    <p class="error-text" *ngIf="tokenInvalid">{{ tokenErrorMessage }}</p>
 
     <ion-button expand="block" type="button" [disabled]="isVerifying" (click)="onVerifyToken()">
       Verificar token

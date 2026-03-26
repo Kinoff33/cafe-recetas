@@ -1,8 +1,8 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { IonicModule, LoadingController, ToastController } from '@ionic/angular';
 import { Router } from '@angular/router';
+import { IonicModule, LoadingController, ToastController } from '@ionic/angular';
 
 @Component({
   selector: 'app-perfil',
@@ -19,42 +19,74 @@ export class PerfilPage implements OnInit {
 
   isLoading = false;
 
-  form = this.fb.group({
+  readonly form = this.fb.group({
     fullName: ['', [Validators.required, Validators.minLength(3)]],
     identity: ['', [Validators.required, Validators.minLength(6)]],
     phone: ['', [Validators.required, Validators.minLength(8)]],
     email: ['', [Validators.required, Validators.email]],
   });
 
-  ngOnInit() {
-    // Datos simulados (puedes cambiarlos)
+  ngOnInit(): void {
     this.form.patchValue({
-      fullName: 'Christian Sánchez',
+      fullName: 'Christian Sanchez',
       identity: '0501199700232',
       phone: '32323232',
       email: 'abdgfx@gmail.com',
     });
   }
 
-  c(name: 'fullName' | 'identity' | 'phone' | 'email') {
-    return this.form.get(name)!;
+  get fullNameControl() {
+    return this.form.get('fullName')!;
   }
 
-  isInvalid(name: 'fullName' | 'identity' | 'phone' | 'email') {
-    const control = this.c(name);
-    return control.invalid && control.touched;
+  get identityControl() {
+    return this.form.get('identity')!;
   }
 
-  async onSave() {
+  get phoneControl() {
+    return this.form.get('phone')!;
+  }
+
+  get emailControl() {
+    return this.form.get('email')!;
+  }
+
+  get fullNameInvalid(): boolean {
+    return this.fullNameControl.invalid && this.fullNameControl.touched;
+  }
+
+  get identityInvalid(): boolean {
+    return this.identityControl.invalid && this.identityControl.touched;
+  }
+
+  get phoneInvalid(): boolean {
+    return this.phoneControl.invalid && this.phoneControl.touched;
+  }
+
+  get emailInvalid(): boolean {
+    return this.emailControl.invalid && this.emailControl.touched;
+  }
+
+  get fullNameErrorMessage(): string {
+    return this.fullNameControl.errors?.['required'] ? 'El nombre es obligatorio' : 'Minimo 3 caracteres';
+  }
+
+  get identityErrorMessage(): string {
+    return this.identityControl.errors?.['required'] ? 'La identidad es obligatoria' : 'Minimo 6 caracteres';
+  }
+
+  get phoneErrorMessage(): string {
+    return this.phoneControl.errors?.['required'] ? 'El telefono es obligatorio' : 'Minimo 8 caracteres';
+  }
+
+  get emailErrorMessage(): string {
+    return this.emailControl.errors?.['required'] ? 'El correo es obligatorio' : 'Correo invalido';
+  }
+
+  async onSave(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      const toast = await this.toastCtrl.create({
-        message: 'Por favor, corrige los campos marcados en rojo',
-        duration: 2000,
-        position: 'top',
-        color: 'warning',
-      });
-      await toast.present();
+      await this.presentToast('Por favor, corrige los campos marcados en rojo', 'warning');
       return;
     }
 
@@ -68,26 +100,22 @@ export class PerfilPage implements OnInit {
     setTimeout(async () => {
       await loading.dismiss();
       this.isLoading = false;
-
-      const toast = await this.toastCtrl.create({
-        message: 'Perfil Guardado',
-        duration: 1800,
-        position: 'top',
-        color: 'success',
-      });
-      await toast.present();
+      await this.presentToast('Perfil guardado', 'success');
     }, 1700);
   }
 
-  async onLogout() {
+  async onLogout(): Promise<void> {
+    await this.presentToast('Sesion cerrada', 'medium');
+    await this.router.navigateByUrl('/login');
+  }
+
+  private async presentToast(message: string, color: 'success' | 'warning' | 'medium'): Promise<void> {
     const toast = await this.toastCtrl.create({
-      message: 'Sesión cerrada',
-      duration: 1500,
+      message,
+      duration: 1800,
       position: 'top',
-      color: 'medium',
+      color,
     });
     await toast.present();
-
-    this.router.navigateByUrl('/login');
   }
 }

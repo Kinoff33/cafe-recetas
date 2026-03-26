@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "373011291564",
-    "project_id": "recetas-cafe",
-    "storage_bucket": "recetas-cafe.firebasestorage.app"
+    "project_number": "238483947042",
+    "project_id": "taxi-dm2",
+    "storage_bucket": "taxi-dm2.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:373011291564:android:c5b8ae87b56f9a12db2e09",
+        "mobilesdk_app_id": "1:238483947042:android:e68d52f8abe46a162a147b",
         "android_client_info": {
-          "package_name": "com.dmovil2.recetascafe"
+          "package_name": "com.ceutecdm2.app"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCXFOknexn0bYwRIyAWqJ_m8qPTQtPpG5g"
+          "current_key": "AIzaSyCZCgIEYqdv2u1tim--liGAv8GT-mvaoew"
         }
       ],
       "services": {

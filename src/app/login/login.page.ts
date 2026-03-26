@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { IonicModule, LoadingController, ToastController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { AuthService, LoginRequest } from '../auth/services/auth-service';
+import { PushNotificationsService } from '../services/push-notifications.service';
 
 @Component({
   selector: 'app-login',
@@ -20,6 +21,7 @@ export class LoginPage {
   private readonly toastCtrl = inject(ToastController);
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
+  private readonly pushNotificationsService = inject(PushNotificationsService);
 
   isLoading = false;
 
@@ -28,13 +30,28 @@ export class LoginPage {
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
 
-  c(name: 'email' | 'password') {
-    return this.form.get(name)!;
+  get emailControl() {
+    return this.form.get('email')!;
   }
 
-  isInvalid(name: 'email' | 'password') {
-    const control = this.c(name);
-    return control.invalid && control.touched;
+  get passwordControl() {
+    return this.form.get('password')!;
+  }
+
+  get emailInvalid(): boolean {
+    return this.emailControl.invalid && this.emailControl.touched;
+  }
+
+  get passwordInvalid(): boolean {
+    return this.passwordControl.invalid && this.passwordControl.touched;
+  }
+
+  get emailErrorMessage(): string {
+    return this.emailControl.errors?.['required'] ? 'El correo es obligatorio' : 'Correo invalido';
+  }
+
+  get passwordErrorMessage(): string {
+    return this.passwordControl.errors?.['required'] ? 'La contrasena es obligatoria' : 'Minimo 6 caracteres';
   }
 
   async onSubmit(): Promise<void> {
@@ -53,12 +70,13 @@ export class LoginPage {
 
     try {
       const payload: LoginRequest = {
-        identifier: (this.c('email').value ?? '').trim(),
-        password: this.c('password').value ?? '',
+        identifier: (this.emailControl.value ?? '').trim(),
+        password: this.passwordControl.value ?? '',
         method: 0,
       };
 
       await firstValueFrom(this.authService.login(payload));
+      await this.pushNotificationsService.syncTokenToApi();
       await this.presentToast('Inicio de sesion correcto', 'success');
       await this.router.navigateByUrl('/tabs/home');
     } catch (error) {

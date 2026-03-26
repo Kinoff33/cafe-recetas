@@ -59,3 +59,14 @@
 .field {
   margin-bottom: 8px;
 }
+
+.field-error {
+  --border-color: var(--ion-color-danger);
+  --highlight-color-focused: var(--ion-color-danger);
+}
+
+.error-text {
+  color: var(--ion-color-danger);
+  font-size: 12px;
+  margin: 0 0 12px 12px;
+}

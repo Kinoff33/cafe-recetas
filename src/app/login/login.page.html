@@ -1,29 +1,31 @@
-<ion-content class="ion-padding">
-  <h2 class="title">Inicio de sesion</h2>
+<ion-content class="login-shell">
+  <div class="login-backdrop"></div>
 
-  <form [formGroup]="form">
-    <ion-item class="field" [class.field-error]="isInvalid('email')">
-      <ion-label position="stacked">Correo electronico</ion-label>
-      <ion-input type="email" formControlName="email" placeholder="Ingrese su correo"></ion-input>
-    </ion-item>
-    <p class="error-text" *ngIf="isInvalid('email')">
-      {{ c('email').errors?.['required'] ? 'El correo es obligatorio' : 'Correo invalido' }}
-    </p>
+  <section class="login-card">
+    <p class="eyebrow">Cafe Recetas</p>
+    <h2 class="title">Inicio de sesion</h2>
+    <p class="subtitle">Accede a tu cuenta para administrar viajes, ganancias y perfil.</p>
 
-    <ion-item class="field" [class.field-error]="isInvalid('password')">
-      <ion-label position="stacked">Contrasena</ion-label>
-      <ion-input type="password" formControlName="password" placeholder="Ingrese su contrasena"></ion-input>
-    </ion-item>
-    <p class="error-text" *ngIf="isInvalid('password')">
-      {{ c('password').errors?.['required'] ? 'La contrasena es obligatoria' : 'Minimo 6 caracteres' }}
-    </p>
+    <form [formGroup]="form">
+      <ion-item class="field" [class.field-error]="emailInvalid">
+        <ion-label position="stacked">Correo electronico</ion-label>
+        <ion-input type="email" formControlName="email" placeholder="Ingrese su correo"></ion-input>
+      </ion-item>
+      <p class="error-text" *ngIf="emailInvalid">{{ emailErrorMessage }}</p>
 
-    <ion-button expand="block" type="button" class="action-btn" [disabled]="isLoading" (click)="onSubmit()">
-      Iniciar sesion
-    </ion-button>
+      <ion-item class="field" [class.field-error]="passwordInvalid">
+        <ion-label position="stacked">Contrasena</ion-label>
+        <ion-input type="password" formControlName="password" placeholder="Ingrese su contrasena"></ion-input>
+      </ion-item>
+      <p class="error-text" *ngIf="passwordInvalid">{{ passwordErrorMessage }}</p>
 
-    <ion-button expand="block" fill="clear" type="button" (click)="goToRegister()">
-      Registrate ahora
-    </ion-button>
-  </form>
+      <ion-button expand="block" type="button" class="action-btn" [disabled]="isLoading" (click)="onSubmit()">
+        Iniciar sesion
+      </ion-button>
+
+      <ion-button expand="block" fill="clear" type="button" class="register-link" (click)="goToRegister()">
+        Registrate ahora
+      </ion-button>
+    </form>
+  </section>
 </ion-content>

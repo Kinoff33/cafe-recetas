@@ -3,18 +3,18 @@
   <p class="subtitle">Ingresa tu numero para recibir el token de verificacion.</p>
 
   <form [formGroup]="form">
-    <ion-item class="field" [class.field-error]="isInvalid('phoneNumber')">
+    <ion-item class="field" [class.field-error]="phoneNumberInvalid">
       <ion-label position="stacked">Numero de telefono</ion-label>
       <ion-input
         formControlName="phoneNumber"
         type="tel"
         inputmode="numeric"
-        placeholder="Ejemplo: +50499990000"
+        maxlength="8"
+        placeholder="Ejemplo: 99990000"
+        (ionInput)="onPhoneInput($event)"
       ></ion-input>
     </ion-item>
-    <p class="error-text" *ngIf="isInvalid('phoneNumber')">
-      Usa formato internacional (+504...).
-    </p>
+    <p class="error-text" *ngIf="phoneNumberInvalid">{{ phoneNumberErrorMessage }}</p>
 
     <ion-button expand="block" type="button" [disabled]="isSending" (click)="onSendToken()">
       Enviar token

@@ -1,28 +1,81 @@
-.title {
-  margin-top: 12px;
+:host {
+  --sand: #f4ede2;
+  --ink: #2f241c;
+}
+
+.profile-shell {
+  --background: linear-gradient(180deg, #fbf7f1 0%, #efe2d0 100%);
+}
+
+.profile-header {
+  max-width: 520px;
+  margin: 24px auto 14px;
+  padding: 0 8px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: #8d6845;
+  font-size: 12px;
   font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.subtitle {
+  margin: 10px 0 0;
+  color: #6b5645;
+  line-height: 1.5;
+}
+
+.profile-card {
+  max-width: 520px;
+  margin: 20px auto 0;
+  padding: 22px 18px;
+  border-radius: 26px;
+  background: rgba(255, 252, 248, 0.92);
+  box-shadow: 0 20px 44px rgba(76, 54, 32, 0.14);
 }
 
 .field {
-  margin-top: 12px;
-  border-radius: 12px;
+  margin-top: 14px;
+  --background: #fffdf9;
+  --border-radius: 18px;
+  border: 1px solid rgba(78, 56, 35, 0.12);
+  border-radius: 18px;
 }
 
 .field-error {
-  border: 1px solid var(--ion-color-danger);
-  border-radius: 12px;
+  --highlight-color-focused: var(--ion-color-danger);
+  background: #fff3f2;
+  border-color: var(--ion-color-danger);
 }
 
 .error-text {
-  margin: 6px 0 0 10px;
+  margin: 6px 0 0 12px;
   font-size: 12px;
   color: var(--ion-color-danger);
 }
 
 .action-btn {
-  margin-top: 18px;
+  margin-top: 22px;
+  --background: linear-gradient(135deg, #6a3c18 0%, #8f5726 100%);
+  --border-radius: 16px;
+  min-height: 48px;
+  font-weight: 700;
 }
 
 .logout-btn {
-  margin-top: 18px;
+  max-width: 520px;
+  margin: 16px auto 0;
+  --border-radius: 16px;
+  min-height: 46px;
+  font-weight: 700;
 }

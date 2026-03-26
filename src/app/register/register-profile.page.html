@@ -81,30 +81,41 @@
   </div>
 
   <form [formGroup]="form">
-    <ion-item class="field" [class.field-error]="isInvalid('names')">
+    <ion-item class="field" [class.field-error]="namesInvalid">
       <ion-label position="stacked">Nombres</ion-label>
-      <ion-input formControlName="names"></ion-input>
+      <ion-input formControlName="names" (ionInput)="onLettersInput('names', $event)"></ion-input>
     </ion-item>
+    <p class="error-text" *ngIf="namesInvalid">{{ namesErrorMessage }}</p>
 
-    <ion-item class="field" [class.field-error]="isInvalid('surnames')">
+    <ion-item class="field" [class.field-error]="surnamesInvalid">
       <ion-label position="stacked">Apellidos</ion-label>
-      <ion-input formControlName="surnames"></ion-input>
+      <ion-input formControlName="surnames" (ionInput)="onLettersInput('surnames', $event)"></ion-input>
     </ion-item>
+    <p class="error-text" *ngIf="surnamesInvalid">{{ surnamesErrorMessage }}</p>
 
-    <ion-item class="field" [class.field-error]="isInvalid('email')">
+    <ion-item class="field" [class.field-error]="addressInvalid">
+      <ion-label position="stacked">Direccion exacta</ion-label>
+      <ion-input formControlName="address"></ion-input>
+    </ion-item>
+    <p class="error-text" *ngIf="addressInvalid">{{ addressErrorMessage }}</p>
+
+    <ion-item class="field" [class.field-error]="emailInvalid">
       <ion-label position="stacked">Correo electronico</ion-label>
       <ion-input type="email" formControlName="email"></ion-input>
     </ion-item>
+    <p class="error-text" *ngIf="emailInvalid">{{ emailErrorMessage }}</p>
 
-    <ion-item class="field" [class.field-error]="isInvalid('password')">
+    <ion-item class="field" [class.field-error]="passwordInvalid">
       <ion-label position="stacked">Contrasena</ion-label>
       <ion-input type="password" formControlName="password"></ion-input>
     </ion-item>
+    <p class="error-text" *ngIf="passwordInvalid">{{ passwordErrorMessage }}</p>
 
-    <ion-item class="field" [class.field-error]="isInvalid('confirmPassword')">
+    <ion-item class="field" [class.field-error]="confirmPasswordInvalid">
       <ion-label position="stacked">Confirmar contrasena</ion-label>
       <ion-input type="password" formControlName="confirmPassword"></ion-input>
     </ion-item>
+    <p class="error-text" *ngIf="confirmPasswordInvalid">{{ confirmPasswordErrorMessage }}</p>
 
     <ion-button expand="block" type="button" [disabled]="isSaving" (click)="onFinishRegister()">
       Finalizar registro

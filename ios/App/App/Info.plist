@@ -45,6 +45,14 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>La aplicacion necesita acceso a la camara para actualizar la foto de perfil.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>La aplicacion necesita acceso a tus fotos para seleccionar una imagen de perfil.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 </dict>

@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">taxiapp</string>
     <string name="title_activity_main">taxiapp</string>
-    <string name="package_name">com.dmovil2.recetascafe</string>
-    <string name="custom_url_scheme">com.dmovil2.recetascafe</string>
+    <string name="package_name">com.ceutecdm2.app</string>
+    <string name="custom_url_scheme">com.ceutecdm2.app</string>
 </resources>
 

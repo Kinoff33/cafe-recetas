@@ -32,16 +32,28 @@ export class RegisterPhonePage {
   isSending = false;
 
   readonly form = this.fb.group({
-    phoneNumber: ['', [Validators.required]],
+    phoneNumber: ['', [Validators.required, Validators.pattern(/^[0-9]{8}$/)]],
   });
 
-  c(name: 'phoneNumber') {
-    return this.form.get(name)!;
+  get phoneNumberControl() {
+    return this.form.get('phoneNumber')!;
   }
 
-  isInvalid(name: 'phoneNumber') {
-    const control = this.c(name);
-    return control.invalid && control.touched;
+  get phoneNumberInvalid(): boolean {
+    return this.phoneNumberControl.invalid && this.phoneNumberControl.touched;
+  }
+
+  get phoneNumberErrorMessage(): string {
+    return this.phoneNumberControl.errors?.['required']
+      ? 'El numero de telefono es requerido'
+      : 'Formato de numero invalido';
+  }
+
+  onPhoneInput(event: Event): void {
+    const customEvent = event as CustomEvent<{ value?: string | null }>;
+    const rawValue = customEvent.detail?.value ?? (event.target as HTMLInputElement | null)?.value ?? '';
+    const numericValue = rawValue.replace(/\D/g, '').slice(0, 8);
+    this.phoneNumberControl.setValue(numericValue, { emitEvent: false });
   }
 
   async onSendToken(): Promise<void> {
@@ -51,12 +63,8 @@ export class RegisterPhonePage {
       return;
     }
 
-    const rawPhone = this.c('phoneNumber').value ?? '';
+    const rawPhone = this.phoneNumberControl.value ?? '';
     const phoneNumber = this.normalizePhoneNumber(rawPhone);
-    if (!this.isE164Phone(phoneNumber)) {
-      await this.presentToast('Use formato internacional. Ejemplo: +50499990000', 'warning');
-      return;
-    }
 
     this.isSending = true;
 
@@ -78,24 +86,8 @@ export class RegisterPhonePage {
   }
 
   private normalizePhoneNumber(phoneNumber: string): string {
-    const cleaned = phoneNumber.replace(/[\s-]/g, '');
-    if (cleaned.startsWith('+')) {
-      return cleaned;
-    }
-
-    if (/^[0-9]{8}$/.test(cleaned)) {
-      return `+504${cleaned}`;
-    }
-
-    if (/^[0-9]{11,15}$/.test(cleaned)) {
-      return `+${cleaned}`;
-    }
-
-    return cleaned;
-  }
-
-  private isE164Phone(phoneNumber: string): boolean {
-    return /^\+[1-9][0-9]{7,14}$/.test(phoneNumber);
+    const cleaned = phoneNumber.replace(/\D/g, '');
+    return `+504${cleaned}`;
   }
 
   private extractApiError(error: unknown, fallback: string): string {

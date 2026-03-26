@@ -1,10 +1,69 @@
-<ion-header>
+<ion-header class="profile-header">
   <ion-toolbar>
     <ion-title>Perfil</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <h2>Perfil</h2>
-  <p>Visualiza la informacion del usuario desde esta pestaña.</p>
+<ion-content class="profile-shell">
+  <input
+    #profileFileInput
+    class="hidden-file-input"
+    type="file"
+    accept="image/*"
+    capture="environment"
+    (change)="onWebFileSelected($event)"
+  />
+
+  <section class="profile-hero">
+    <ion-img class="profile-image" [src]="profileImageSrc" (click)="onChangePhoto()"></ion-img>
+    <h2>{{ fullName }}</h2>
+    <p>{{ phoneNumberControl.value || 'Sin numero registrado' }}</p>
+    <span class="photo-hint">Toca la foto para cambiarla</span>
+    <input *ngIf="isWeb" class="web-file-input" type="file" accept="image/*" (change)="onWebFileSelected($event)" />
+  </section>
+
+  <section class="profile-card">
+    <form [formGroup]="profileForm">
+      <div class="read-only-chip">
+        <span class="label">Nombre completo</span>
+        <strong>{{ fullName }}</strong>
+      </div>
+
+      <ion-item class="field" [ngClass]="{ 'field-error': namesInvalid }">
+        <ion-label position="stacked">Nombres</ion-label>
+        <ion-input formControlName="names" (ionInput)="onLettersInput('names', $event)"></ion-input>
+      </ion-item>
+      <p class="error-text" *ngIf="namesInvalid">{{ namesErrorMessage }}</p>
+
+      <ion-item class="field" [ngClass]="{ 'field-error': surnamesInvalid }">
+        <ion-label position="stacked">Apellidos</ion-label>
+        <ion-input formControlName="surnames" (ionInput)="onLettersInput('surnames', $event)"></ion-input>
+      </ion-item>
+      <p class="error-text" *ngIf="surnamesInvalid">{{ surnamesErrorMessage }}</p>
+
+      <ion-item class="field" [ngClass]="{ 'field-error': addressInvalid }">
+        <ion-label position="stacked">Direccion</ion-label>
+        <ion-input formControlName="address"></ion-input>
+      </ion-item>
+      <p class="error-text" *ngIf="addressInvalid">{{ addressErrorMessage }}</p>
+
+      <ion-item class="field readonly-field">
+        <ion-label position="stacked">Numero de telefono</ion-label>
+        <ion-input formControlName="phoneNumber" readonly></ion-input>
+      </ion-item>
+
+      <ion-item class="field readonly-field">
+        <ion-label position="stacked">Correo electronico</ion-label>
+        <ion-input formControlName="email" readonly></ion-input>
+      </ion-item>
+
+      <ion-button expand="block" class="save-btn" type="button" [disabled]="saveDisabled" (click)="onSave()">
+        Guardar
+      </ion-button>
+
+      <ion-button expand="block" fill="outline" color="danger" type="button" (click)="onLogout()" [disabled]="isSaving">
+        Cerrar sesion
+      </ion-button>
+    </form>
+  </section>
 </ion-content>

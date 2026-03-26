@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map, tap } from 'rxjs';
+import { Observable, from, map, switchMap } from 'rxjs';
 import { SessionStorageService } from '../../services/session-storage.service';
 
 export interface LoginRequest {
@@ -48,9 +48,9 @@ export class AuthService {
   login(payload: LoginRequest): Observable<AuthSession> {
     return this.http.post<LoginResponse>(this.baseUrl, payload).pipe(
       map((response) => this.extractSession(response)),
-      tap(async (session) => {
-        await this.sessionStorageService.saveSession(session.token, session.userId);
-      }),
+      switchMap((session) =>
+        from(this.sessionStorageService.saveSession(session.token, session.userId)).pipe(map(() => session)),
+      ),
     );
   }
 

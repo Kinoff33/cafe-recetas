@@ -43,13 +43,23 @@ export class RegisterTokenPage implements OnInit {
     }
   }
 
-  c(name: 'token') {
-    return this.form.get(name)!;
+  get tokenControl() {
+    return this.form.get('token')!;
   }
 
-  isInvalid(name: 'token') {
-    const control = this.c(name);
-    return control.invalid && control.touched;
+  get tokenInvalid(): boolean {
+    return this.tokenControl.invalid && this.tokenControl.touched;
+  }
+
+  get tokenErrorMessage(): string {
+    return 'El token debe ser de 6 digitos';
+  }
+
+  onTokenInput(event: Event): void {
+    const customEvent = event as CustomEvent<{ value?: string | null }>;
+    const rawValue = customEvent.detail?.value ?? (event.target as HTMLInputElement | null)?.value ?? '';
+    const numericValue = rawValue.replace(/\D/g, '').slice(0, 6);
+    this.tokenControl.setValue(numericValue, { emitEvent: false });
   }
 
   async onVerifyToken(): Promise<void> {
@@ -65,7 +75,7 @@ export class RegisterTokenPage implements OnInit {
       return;
     }
 
-    const token = this.c('token').value ?? '';
+    const token = this.tokenControl.value ?? '';
     this.isVerifying = true;
 
     try {

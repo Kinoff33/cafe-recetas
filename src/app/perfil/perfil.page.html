@@ -1,57 +1,56 @@
-<ion-content class="ion-padding">
-  <h2 class="title">Perfil</h2>
+<ion-content class="profile-shell">
+  <div class="profile-header">
+    <p class="eyebrow">Conductor</p>
+    <h2 class="title">Perfil</h2>
+    <p class="subtitle">Actualiza tu informacion personal con un formato mas claro y ordenado.</p>
+  </div>
 
-  <form [formGroup]="form">
-    <ion-item class="field" [class.field-error]="isInvalid('fullName')">
-      <ion-label position="stacked">Nombre completo</ion-label>
-      <ion-input formControlName="fullName"></ion-input>
-    </ion-item>
-    <p class="error-text" *ngIf="isInvalid('fullName')">
-      {{ c('fullName').errors?.['required'] ? 'El nombre es obligatorio' : 'Mínimo 3 caracteres' }}
-    </p>
+  <section class="profile-card">
+    <form [formGroup]="form">
+      <ion-item class="field" [class.field-error]="fullNameInvalid">
+        <ion-label position="stacked">Nombre completo</ion-label>
+        <ion-input formControlName="fullName"></ion-input>
+      </ion-item>
+      <p class="error-text" *ngIf="fullNameInvalid">{{ fullNameErrorMessage }}</p>
 
-    <ion-item class="field" [class.field-error]="isInvalid('identity')">
-      <ion-label position="stacked">Número de identidad</ion-label>
-      <ion-input formControlName="identity"></ion-input>
-    </ion-item>
-    <p class="error-text" *ngIf="isInvalid('identity')">
-      {{ c('identity').errors?.['required'] ? 'La identidad es obligatoria' : 'Mínimo 6 caracteres' }}
-    </p>
+      <ion-item class="field" [class.field-error]="identityInvalid">
+        <ion-label position="stacked">Numero de identidad</ion-label>
+        <ion-input formControlName="identity"></ion-input>
+      </ion-item>
+      <p class="error-text" *ngIf="identityInvalid">{{ identityErrorMessage }}</p>
 
-    <ion-item class="field" [class.field-error]="isInvalid('phone')">
-      <ion-label position="stacked">Número de teléfono</ion-label>
-      <ion-input formControlName="phone"></ion-input>
-    </ion-item>
-    <p class="error-text" *ngIf="isInvalid('phone')">
-      {{ c('phone').errors?.['required'] ? 'El teléfono es obligatorio' : 'Mínimo 8 caracteres' }}
-    </p>
+      <ion-item class="field" [class.field-error]="phoneInvalid">
+        <ion-label position="stacked">Numero de telefono</ion-label>
+        <ion-input formControlName="phone"></ion-input>
+      </ion-item>
+      <p class="error-text" *ngIf="phoneInvalid">{{ phoneErrorMessage }}</p>
 
-    <ion-item class="field" [class.field-error]="isInvalid('email')">
-      <ion-label position="stacked">Correo electrónico</ion-label>
-      <ion-input type="email" formControlName="email"></ion-input>
-    </ion-item>
-    <p class="error-text" *ngIf="isInvalid('email')">
-      {{ c('email').errors?.['required'] ? 'El correo es obligatorio' : 'Correo inválido' }}
-    </p>
+      <ion-item class="field" [class.field-error]="emailInvalid">
+        <ion-label position="stacked">Correo electronico</ion-label>
+        <ion-input type="email" formControlName="email"></ion-input>
+      </ion-item>
+      <p class="error-text" *ngIf="emailInvalid">{{ emailErrorMessage }}</p>
 
-    <ion-button
-      expand="block"
-      type="button"
-      class="action-btn"
-      [disabled]="isLoading"
-      (click)="onSave()"
-    >
-      Guardar
-    </ion-button>
-  </form>
+      <ion-button
+        expand="block"
+        type="button"
+        class="action-btn"
+        [disabled]="isLoading"
+        (click)="onSave()"
+      >
+        Guardar cambios
+      </ion-button>
+    </form>
+  </section>
 
   <ion-button
     expand="block"
-    color="danger"
     class="logout-btn"
+    fill="outline"
+    color="danger"
     (click)="onLogout()"
     [disabled]="isLoading"
   >
-    Cerrar sesión
+    Cerrar sesion
   </ion-button>
 </ion-content>
